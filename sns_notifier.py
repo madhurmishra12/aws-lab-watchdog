@@ -1,21 +1,55 @@
-import boto3
 
-SNS_TOPIC_ARN = "arn:aws:sns:ap-south-1:895431265238:aws-lab-watchdog-alerts"
+import os
+
+import boto3
+from dotenv import load_dotenv
+from botocore.exceptions import ClientError, BotoCoreError
+
+load_dotenv()
+
 
 def send_notification(message):
-    sns = boto3.client("sns", region_name="ap-south-1")
+    if not message or not isinstance(message, str):
+        raise ValueError("Notification message must be a non-empty string.")
 
-    response = sns.publish(
-        TopicArn=SNS_TOPIC_ARN,
-        Subject="AWS Lab Watchdog Alert",
-        Message=message
+    topic_arn = os.getenv("SNS_TOPIC_ARN")
+
+    region = (
+        os.getenv("AWS_REGION")
+        or os.getenv("AWS_DEFAULT_REGION")
     )
 
-    print("Notification sent successfully!")
-    print("Message ID:", response["MessageId"])
+    if not topic_arn:
+        raise ValueError(
+            "SNS_TOPIC_ARN environment variable is not configured."
+        )
+
+    if not region:
+        raise ValueError(
+            "AWS_REGION environment variable is not configured."
+        )
+
+    try:
+        sns = boto3.client("sns", region_name=region)
+
+        response = sns.publish(
+            TopicArn=topic_arn,
+            Subject="AWS Lab Watchdog Alert",
+            Message=message
+        )
+
+        message_id = response.get("MessageId")
+
+        print("Notification sent successfully!")
+        print("Message ID:", message_id)
+
+        return response
+
+    except (ClientError, BotoCoreError) as error:
+        raise RuntimeError(
+            f"Unable to send SNS notification: {error}"
+        ) from error
 
 
 if __name__ == "__main__":
-    send_notification(
-        "Test alert from AWS Lab Watchdog. SNS integration is being configured."
-    )
+    print("SNS notification module is ready.")

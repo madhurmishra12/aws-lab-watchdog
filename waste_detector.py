@@ -1,14 +1,14 @@
 
 import boto3
-from ec2_scanner import scan_ec2
+
+from aws_scanner import get_ec2_instances
 from ebs_scanner import scan_ebs
 
 
 def detect_waste():
-
     findings = []
 
-    # Discover enabled AWS regions
+    # Discover enabled AWS regions once
     ec2_client = boto3.client("ec2", region_name="us-east-1")
 
     regions_response = ec2_client.describe_regions(
@@ -22,23 +22,22 @@ def detect_waste():
 
     print("Scanning AWS regions:", regions)
 
-    for region in regions:
+    # Scan EC2 instances using the discovered regions
+    instances = get_ec2_instances(regions)
 
+    for instance in instances:
+        if instance["status"] == "stopped":
+            findings.append({
+                "region": instance["region"],
+                "resource": instance["id"],
+                "issue": "EC2 instance is stopped",
+                "recommendation": "Review whether this instance is still needed"
+            })
+
+    # Scan EBS volumes region by region
+    for region in regions:
         print(f"\nScanning region: {region}")
 
-        # Scan EC2
-        instances = scan_ec2(region)
-
-        for instance in instances:
-            if instance["state"] == "stopped":
-                findings.append({
-                    "region": region,
-                    "resource": instance["instance_id"],
-                    "issue": "EC2 instance is stopped",
-                    "recommendation": "Review whether this instance is still needed"
-                })
-
-        # Scan EBS
         volumes = scan_ebs(region)
 
         for volume in volumes:
@@ -54,7 +53,6 @@ def detect_waste():
 
 
 if __name__ == "__main__":
-
     results = detect_waste()
 
     print("\nAWS WASTE DETECTION RESULTS")

@@ -1,13 +1,15 @@
+
 import boto3
-from datetime import date, timedelta
+from datetime import date
 from botocore.exceptions import ClientError
 
-def analyze_cost():
+
+def get_cost_data():
     ce = boto3.client("ce", region_name="us-east-1")
 
     today = date.today()
     start_date = today.replace(day=1)
-    end_date = today + timedelta(days=1)
+    end_date = today
 
     try:
         response = ce.get_cost_and_usage(
@@ -22,14 +24,29 @@ def analyze_cost():
             ]
         )
 
+        return response.get("ResultsByTime", [])
+
+    except ClientError as error:
+        raise RuntimeError(
+            f"Unable to retrieve AWS cost data: {error}"
+        ) from error
+
+
+def analyze_cost():
+    try:
+        results = get_cost_data()
+
         print("\nAWS COST ANALYSIS")
         print("-" * 35)
 
-        for period in response.get("ResultsByTime", []):
+        for period in results:
             total = period.get("Total", {}).get("UnblendedCost")
 
             if total:
-                print(f"Total AWS Cost: ${float(total['Amount']):.4f} {total['Unit']}")
+                print(
+                    f"Total AWS Cost: "
+                    f"${float(total['Amount']):.4f} {total['Unit']}"
+                )
             else:
                 print("Total AWS Cost: No cost data available yet.")
 
@@ -41,15 +58,19 @@ def analyze_cost():
 
             for group in sorted(
                 groups,
-                key=lambda x: float(x["Metrics"]["UnblendedCost"]["Amount"]),
+                key=lambda x: float(
+                    x["Metrics"]["UnblendedCost"]["Amount"]
+                ),
                 reverse=True
             ):
                 service = group["Keys"][0]
                 amount = group["Metrics"]["UnblendedCost"]["Amount"]
+
                 print(f"{service}: ${float(amount):.4f}")
 
-    except ClientError as error:
-        print("AWS Error:", error)
+    except RuntimeError as error:
+        print("AWS Cost Error:", error)
+
 
 if __name__ == "__main__":
     analyze_cost()
