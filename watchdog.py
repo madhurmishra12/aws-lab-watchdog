@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from botocore.exceptions import ClientError
 
 from alert_manager import generate_alerts
-from alert_history import filter_new_alerts
+from alert_history import filter_new_alerts, save_history
 from sns_notifier import send_notification
 from app_logger import log_scan, log_error
 
@@ -132,6 +132,7 @@ def main():
             )
 
             send_notification(message)
+            save_history(all_alerts)
             log_scan("SNS notification sent successfully.")
 
         elif all_alerts:
@@ -139,6 +140,7 @@ def main():
             log_scan("Existing alerts found. Duplicate notification skipped.")
 
         else:
+            save_history([])
             print("No email notification required.")
             log_scan("No AWS resource issues detected.")
 

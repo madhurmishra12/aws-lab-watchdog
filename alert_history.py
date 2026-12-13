@@ -10,14 +10,21 @@ def load_history():
 
     try:
         with open(HISTORY_FILE, "r") as file:
-            return json.load(file)
+            data = json.load(file)
+
+        return data if isinstance(data, list) else []
+
     except (json.JSONDecodeError, OSError):
         return []
 
 
 def save_history(alerts):
-    with open(HISTORY_FILE, "w") as file:
+    temporary_file = HISTORY_FILE + ".tmp"
+
+    with open(temporary_file, "w") as file:
         json.dump(alerts, file, indent=4)
+
+    os.replace(temporary_file, HISTORY_FILE)
 
 
 def filter_new_alerts(alerts):
@@ -28,7 +35,8 @@ def filter_new_alerts(alerts):
         if alert not in previous_alerts
     ]
 
-    save_history(alerts)
+    # Do not save history here.
+    # Save only after notification succeeds.
 
     return new_alerts
 
