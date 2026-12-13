@@ -1,93 +1,116 @@
-# AWS Lab Watchdog
+# AWS Lab Watchdog ☁️
 
-A Python-based AWS monitoring and cost-analysis tool that scans AWS resources, identifies potential resource waste, analyzes service-level costs, and sends email alerts using Amazon SNS.
+**An AWS infrastructure monitoring and cost-awareness tool built with Python, Boto3, and Streamlit.**
 
-## Features
+AWS Lab Watchdog helps identify potentially unused AWS resources, review infrastructure, monitor service-level costs, and receive email notifications about detected issues.
 
-- **EC2 Monitoring:** Scans AWS regions and identifies stopped EC2 instances.
+This project demonstrates practical skills in AWS infrastructure monitoring, Python automation, cloud cost awareness, and DevOps tooling.
+
+## 🚀 Features
+
+- **Multi-Region EC2 Scanning:** Retrieves EC2 instance information across enabled AWS regions.
 - **EBS Monitoring:** Detects unattached EBS volumes.
-- **Cost Analysis:** Retrieves monthly AWS service-level cost information using AWS Cost Explorer.
-- **Waste Detection:** Identifies potentially unused AWS resources.
+- **Resource Waste Detection:** Flags stopped EC2 instances and potentially unused storage for review.
+- **AWS Cost Analysis:** Retrieves monthly service-level cost information using AWS Cost Explorer.
 - **Email Notifications:** Sends alerts through Amazon SNS.
-- **Duplicate Alert Prevention:** Maintains local alert history to avoid repeated notifications.
-- **Logging:** Records scan activity and errors in a local log file.
+- **Duplicate Alert Prevention:** Maintains local alert history to avoid repeatedly notifying about the same issues.
+- **Application Logging:** Records monitoring activity and errors.
+- **Web Dashboard:** Provides a Streamlit dashboard to view EC2 infrastructure and resource recommendations.
 
-## Architecture
+## 🏗️ Architecture
 
 ```text
-          AWS Lab Watchdog
-                  |
-          Python Application
-                  |
-        +---------+---------+
-        |         |         |
-       EC2       EBS    Cost Explorer
-        |         |         |
-        +---------+---------+
-                  |
-            Alert Manager
-                  |
-            Alert History
-                  |
-             Amazon SNS
-                  |
-             Email Alert
+                  AWS Lab Watchdog
+                         |
+                  Python Application
+                         |
+             +-----------+-----------+
+             |           |           |
+            EC2         EBS     Cost Explorer
+          Scanner     Scanner     Analyzer
+             |           |           |
+             +-----------+-----------+
+                         |
+                  Waste Detector
+                         |
+                   Alert Manager
+                         |
+                  Alert History
+                         |
+                    Amazon SNS
+                         |
+                    Email Alert
 
-          Logging System
-                  |
-             watchdog.log
+                  Application Logger
+                         |
+                    watchdog.log
+
+                Streamlit Dashboard
+                         |
+                  AWS EC2 Scanner
+                         |
+                 Infrastructure View
 ```
 
-## Technologies Used
+## 🛠️ Technologies Used
 
-- Python
-- Boto3
-- Amazon EC2
-- Amazon EBS
-- AWS Cost Explorer
-- Amazon SNS
-- AWS IAM
-- Git and GitHub
+| Technology | Purpose |
+|---|---|
+| Python | Application development and automation |
+| Boto3 | AWS service integration |
+| Amazon EC2 | Compute resource monitoring |
+| Amazon EBS | Storage resource monitoring |
+| AWS Cost Explorer | Cost analysis |
+| Amazon SNS | Email notifications |
+| AWS IAM | Access control and permissions |
+| Streamlit | Web dashboard |
+| Pandas | Dashboard data presentation |
+| Git & GitHub | Version control and project hosting |
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 aws-lab-watchdog/
-|
-|-- watchdog.py
-|-- ec2_scanner.py
-|-- ebs_scanner.py
-|-- waste_detector.py
-|-- cost_analyzer.py
-|-- alert_manager.py
-|-- alert_history.py
-|-- sns_notifier.py
-|-- app_logger.py
-|-- test_aws.py
-|-- requirements.txt
-|-- .gitignore
-|-- README.md
+│
+├── aws_watchdog.py       # Main monitoring application
+├── aws_scanner.py        # Multi-region AWS EC2 scanner
+├── ec2_scanner.py        # EC2 scanning module
+├── ebs_scanner.py        # EBS volume scanning module
+├── waste_detector.py     # Identifies potentially unused resources
+├── cost_analyzer.py      # AWS cost analysis
+├── analyzer.py           # EC2 instance analysis
+├── alert_manager.py      # Alert generation
+├── alert_history.py      # Duplicate alert prevention
+├── sns_notifier.py       # Amazon SNS email notifications
+├── app_logger.py         # Application logging
+├── dashboard.py          # Streamlit web dashboard
+├── app.py                # Application module
+├── test_aws.py           # AWS connectivity test
+│
+├── requirements.txt      # Python dependencies
+├── .gitignore            # Git exclusion rules
+└── README.md
 ```
 
-## Prerequisites
+## ⚙️ Prerequisites
 
 - Python 3
-- AWS account
-- AWS CLI
-- Configured AWS credentials
+- An AWS account
+- AWS CLI installed
+- AWS credentials configured locally
 - Appropriate IAM permissions
-- An SNS topic with a confirmed email subscription
+- An Amazon SNS topic with a confirmed email subscription
 
-## Installation
+## 📥 Installation
 
-Clone the repository:
+### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/madhurmishra12/aws-lab-watchdog.git
 cd aws-lab-watchdog
 ```
 
-Create a virtual environment:
+### 2. Create a virtual environment
 
 ```bash
 python -m venv .venv
@@ -99,70 +122,104 @@ Activate it in Git Bash:
 source .venv/Scripts/activate
 ```
 
-Install dependencies:
+### 3. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-Configure AWS CLI:
+### 4. Configure AWS CLI
 
 ```bash
 aws configure
 ```
 
-Verify AWS connectivity:
+Enter your AWS credentials and preferred default region when prompted.
+
+Verify your AWS identity:
 
 ```bash
 aws sts get-caller-identity
 ```
 
-## Configuration
+## 🔐 AWS Configuration
 
 Before running the application:
 
 1. Configure AWS credentials using AWS CLI.
-2. Ensure the IAM identity has the required read permissions for EC2, EBS, and Cost Explorer.
-3. Configure permission to publish to your SNS topic.
-4. Update the SNS topic ARN in `sns_notifier.py` with your own topic ARN.
-5. Confirm the email subscription to the SNS topic.
+2. Provide the necessary read permissions for EC2, EBS, and AWS Cost Explorer.
+3. Allow the application to publish notifications to your SNS topic.
+4. Configure your own SNS topic ARN in `sns_notifier.py`.
+5. Confirm the SNS email subscription.
 
-Never commit AWS access keys, secret keys, or other credentials to GitHub.
+Use IAM permissions following the principle of least privilege.
 
-## Run the Application
+**Security:** Never upload AWS access keys, secret keys, credentials, or other sensitive configuration files to GitHub.
+
+## ▶️ Running the Application
+
+### Run the monitoring application
 
 ```bash
-python watchdog.py
+python aws_watchdog.py
 ```
 
-The application scans enabled AWS regions, analyzes costs, checks for potential resource waste, and sends email alerts for newly detected issues.
+The monitoring application scans AWS resources, analyzes costs, identifies potential resource waste, and sends notifications for newly detected issues.
 
-## Logging
+### Launch the web dashboard
 
-Application activity is recorded in:
+```bash
+python -m streamlit run dashboard.py
+```
+
+Open the local dashboard in your browser:
+
+```text
+http://localhost:8501
+```
+
+The current dashboard displays EC2 infrastructure information and resource recommendations.
+
+## 📊 Monitoring and Notifications
+
+The project uses Amazon SNS to send email notifications about newly detected issues.
+
+Application logs are stored locally in:
 
 ```text
 watchdog.log
 ```
 
-## Important Notes
+Alert history is maintained locally in:
 
-- Stopped EC2 instances are flagged for review; they are not automatically deleted.
-- Unattached EBS volumes are flagged for review; they are not automatically deleted.
-- Cost Explorer data may take time to become available.
-- Cost Explorer API requests may incur charges.
-- Alert history is stored locally in `alert_history.json`.
+```text
+alert_history.json
+```
+
+Both files are excluded from Git tracking.
+
+## 💡 Important Notes
+
+- Stopped EC2 instances are flagged for review; the application does not automatically terminate them.
+- Unattached EBS volumes are flagged for review; the application does not automatically delete them.
+- AWS Cost Explorer data may take time to become available.
+- Cost Explorer API usage may incur charges.
+- AWS resource availability and permissions depend on the configured account and regions.
 - This is a learning and portfolio project, not a production-grade monitoring platform.
 
-## Future Improvements
+## 🔮 Future Improvements
 
 - Configurable monthly cost thresholds.
-- Cost anomaly notifications.
-- Persistent alert storage.
-- Dashboard for AWS resource monitoring.
-- Scheduled automated scans.
-- Improved error handling and reporting.
+- AWS cost anomaly detection.
+- Scheduled monitoring and automated scans.
+- Expanded dashboard support for EBS and cost metrics.
+- More detailed alert reporting.
+- Improved test coverage and error handling.
 
-## Author
+## 👨‍💻 Author
 
-Developed as a hands-on AWS, Python, and DevOps learning project.
+Developed as a hands-on AWS, Python, and DevOps portfolio project.
+
+**GitHub:** [madhurmishra12](https://github.com/madhurmishra12)
+
+**Repository:** [AWS Lab Watchdog](https://github.com/madhurmishra12/aws-lab-watchdog)
